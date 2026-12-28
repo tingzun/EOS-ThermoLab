@@ -67,6 +67,107 @@ P = RT/(V − b) − a/V²
 - 程式在這個範圍內用二分法調整水平線：線太低，上方面積較大；線太高，下方面積較大。
 - 最後停在 41.6 bar，此時上下兩塊面積都是 128.7 J/mol，與文獻值 41.6 bar 相符。
 
+### 對話 2：逐步看懂 `solve_saturation`（2026-12-29）
+
+**我：** 請帶我逐行看懂 equilibrium.py 的 solve_saturation，並說明每一步對應哪條公式。
+
+**Claude：**
+
+整個函數只在解一條方程式：找出壓力 P，使
+
+F(P) = ∫ P_eos dV（從 V_L 到 V_V）− P·(V_V − V_L) = 0
+
+以下用 PR 模型的 CO₂、280 K 當例子。
+
+**步驟 1：檢查輸入（第 62–63 行）**
+
+```python
+if not (np.isfinite(T) and T > 0):
+    raise ValueError("溫度必須是大於 0 的有限數值 (K)")
+```
+
+溫度必須是正數，否則直接報錯。
+
+**步驟 2：找 S 型的最低點與最高點（第 64–67 行）**
+
+```python
+v_sl, v_sv = spinodal_volumes(eos, T)
+p_high = eos.pressure(T, v_sv)
+p_low = max(eos.pressure(T, v_sl), 1e-12 * p_high)
+```
+
+對應公式：旋節點 ∂P/∂V = 0。
+
+- `v_sl` 是液相側的最低點，`v_sv` 是氣相側的最高點。
+- 飽和蒸氣壓一定在這兩點的壓力之間，此例為 6.6 到 50.4 bar。
+- 低溫時最低點的壓力可能是負的，但蒸氣壓不可能是負的，所以用 `max` 換成一個極小的正數。
+
+**步驟 3：給定壓力 P，求 V_L 和 V_V（第 69–73 行）**
+
+```python
+def coexisting_volumes(p):
+    roots = eos.z_roots(T, p)
+    ...
+    return roots[0] * R * T / p, roots[-1] * R * T / p
+```
+
+對應公式：Z 的三次方程式，以及 V = ZRT/P。
+
+- 水平線與 S 型曲線有三個交點，就是三個根。
+- 最小的根 `roots[0]` 是液體，最大的根 `roots[-1]` 是氣體，中間的根不穩定，不使用。
+- 如果不到三個根，表示太接近臨界點，直接報錯。
+
+**步驟 4：計算兩塊面積的差（第 75–78 行）**
+
+```python
+def area_difference(ln_p):
+    p = float(np.exp(ln_p))
+    v_l, v_v = coexisting_volumes(p)
+    return (loop_integral(eos, T, v_l, v_v, n_simpson) - p * (v_v - v_l)) / (R * T)
+```
+
+這就是 F(P)，也是整個函數的核心。
+
+- `loop_integral` 用 Simpson 1/3 法算曲線下的面積 ∫ P dV。
+- `p * (v_v - v_l)` 是水平線下的長方形面積。
+- 除以 RT 只是讓結果沒有單位，不影響何時等於零。
+
+**步驟 5：用二分法找 F(P) = 0（第 81–83 行）**
+
+```python
+span = np.log(p_high) - np.log(p_low)
+ln_p = bisect(area_difference, np.log(p_low) + 1e-9 * span, np.log(p_high) - 1e-9 * span)
+p = float(np.exp(ln_p))
+```
+
+對應公式：dF/dP = −(V_V − V_L) < 0。P 越大 F 越小，所以只會有一個解，二分法一定找得到。
+
+- 每次取中間的壓力計算 F，正的就往高壓找，負的就往低壓找，此例大約對半切 40 次。
+- 用 ln P 而不是 P，是因為低溫時蒸氣壓可能跨越很多個數量級。
+- 兩端各往內縮一點點（`1e-9 * span`），避免剛好落在旋節點上，使兩個根重疊。
+
+**步驟 6：整理結果（第 84–92 行）**
+
+```python
+v_l, v_v = coexisting_volumes(p)
+z_l, z_v = p * v_l / (R * T), p * v_v / (R * T)
+```
+
+用找到的 P 再求一次體積，並換算成 Z = PV/(RT)，然後計算：
+
+| 回傳值 | 公式 | 此例結果 |
+|---|---|---|
+| `P` | F(P) = 0 的解 | 41.60 bar |
+| `VL`、`VV` | V = ZRT/P | 51.68、358.88 cm³/mol |
+| `dHvap` | ΔH_dep(氣) − ΔH_dep(液) | 9.147 kJ/mol |
+| `dSvap` | ΔS_dep(氣) − ΔS_dep(液) | 32.67 J/(mol·K) |
+| `area_residual` | F(P) 的絕對值，除以 RT | 約 3 × 10⁻¹⁴ |
+| `fugacity_gap` | ln φ_L − ln φ_V 的絕對值 | 約 1 × 10⁻¹³ |
+
+最後一項是獨立檢查：求解時只用了等面積，沒有用到逸壓係數 φ。算完後兩相的 φ 也相等，表示答案可信。
+
+你也可以自己驗算一個關係：平衡時 ΔG = 0，所以 ΔH_vap = T·ΔS_vap，也就是 280 × 32.67 ≈ 9148 J/mol，與 9.147 kJ/mol 相符。
+
 【待加入：後續問答】
 
 ## 4. 如何採用與驗證 AI 的內容
