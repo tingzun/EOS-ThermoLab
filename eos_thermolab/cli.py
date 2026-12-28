@@ -76,6 +76,8 @@ def run_benchmark(out_dir):
             all_rows += rows
             errors.append(analysis.mean_abs_error(rows))
         compared = [r for r in rows if r["error_pct"] is not None]
+        if not compared:  # 新增的流體若沒有實驗關聯式，就只出現在第二張表
+            continue
         summary.append((fluid.key, f"{compared[0]['T_K']:.0f}-{compared[-1]['T_K']:.0f}",
                         len(compared), f"{errors[0]:.1f}", f"{errors[1]:.2f}",
                         "; ".join(dict.fromkeys(r["exp_source"] for r in compared))))

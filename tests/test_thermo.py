@@ -81,7 +81,7 @@ def test_maxwell_satisfies_equal_fugacity_and_clapeyron(cls, fluid):
 def test_vdw_reduced_vapor_pressure_is_universal():
     """對應狀態原理：vdW 的 Pr_sat(Tr) 與流體無關。"""
     values = [solve_saturation(VanDerWaals(f), 0.8 * f.Tc).P / f.Pc for f in FLUIDS.values()]
-    assert values == pytest.approx([values[0]] * 5, rel=1e-8)
+    assert values == pytest.approx([values[0]] * len(values), rel=1e-8)
 
 
 def test_pr_against_reference_equations():
