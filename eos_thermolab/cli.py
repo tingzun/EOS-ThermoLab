@@ -125,7 +125,7 @@ MENU = """
 ================ EOS-ThermoLab ================
  1. 單點狀態計算（三種模型比較）
  2. 飽和性質表（Maxwell 等面積法，匯出 CSV）
- 3. 五種流體基準驗證（對照實驗數據）
+ 3. 流體基準驗證（對照實驗數據）
  4. 繪圖（P-V、P-T、Z-Pr，匯出 PNG）
  5. 應用案例：高壓鋼瓶能裝多少氣體
  0. 離開
@@ -242,7 +242,7 @@ def build_parser():
     p.add_argument("--tmax", type=positive, help="最高溫度 (K)")
     p.add_argument("-n", type=_argument(_count), default=10, help="點數")
 
-    add("benchmark", "五種流體基準驗證", needs_fluid=False)
+    add("benchmark", "流體基準驗證", needs_fluid=False)
 
     p = add("plot", "繪圖")
     p.add_argument("--kind", type=_argument(_plot_kind), default="all", help="pv、pt、z 或 all")

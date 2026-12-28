@@ -19,7 +19,7 @@
 |---|---|
 | 單點狀態計算 | 輸入 T、P，比較三種模型的 Z、V、φ、ΔH<sup>dep</sup>、ΔS<sup>dep</sup> 與穩定相 |
 | 氣液相平衡 | Maxwell 等面積法求 P<sup>sat</sup>、V<sub>L</sub>、V<sub>V</sub>，並得到汽化熱 |
-| 基準驗證 | CO₂、CH₄、N₂、NH₃、H₂O 與實驗關聯式及參考方程式比較誤差 |
+| 基準驗證 | CO₂、CH₄、N₂、NH₃、H₂O、O₂ 與實驗關聯式及參考方程式比較誤差 |
 | 視覺化與匯出 | P-V、P-T、Z-Pr 圖（300 dpi PNG）與 CSV 數據表 |
 | 應用案例 | 估算高壓鋼瓶實際能裝多少公斤氣體 |
 
@@ -116,13 +116,13 @@ python main.py
 ```bash
 python main.py state CO2 -T 280 -P 30           # 單點計算：T 為 K，P 為 bar
 python main.py sat CO2 --tmin 220 --tmax 300 -n 9   # 飽和性質表 + CSV
-python main.py benchmark                        # 五種流體驗證
+python main.py benchmark                        # 六種流體驗證
 python main.py plot CO2 --kind all --show       # 三種圖並開啟視窗
 python main.py plot CO2 --kind pv --model vdW   # 改用 vdW 模型
 python main.py tank CH4 -T 298.15 -P 200 -V 50  # 50 L 鋼瓶
 ```
 
-流體代號為 `CO2`、`CH4`、`N2`、`NH3`、`H2O`。輸出存於 `results/`，可在子指令前加上 `--out 資料夾` 更改。
+流體代號為 `CO2`、`CH4`、`N2`、`NH3`、`H2O`、`O2`。輸出存於 `results/`，可在子指令前加上 `--out 資料夾` 更改。
 
 **執行測試**：
 
@@ -170,7 +170,7 @@ T (K)   Psat (bar)  VL (cm³/mol)  VV (cm³/mol)  ΔHvap (kJ/mol)  實驗 Psat (
 300.00  67.265      74.80         161.34        3.952           67.131           +0.20
 ```
 
-### 4.3 五種流體驗證
+### 4.3 六種流體驗證
 
 ```text
 飽和蒸氣壓與實驗關聯式的平均絕對誤差 (AAD)
@@ -182,6 +182,7 @@ CH4   91-189        12    160.6    0.88    Prydz & Goodwin 1972
 N2    63-125        12    176.8    4.28    Edejer & Thodos 1967
 NH3   196-364       10    799.3    1.29    Stull 1947
 H2O   275-541       8     4939.8   8.97    Bridgeman & Aldrich 1964; Liu & Lindsay 1970
+O2    55-153        12    748.4    3.07    Brower & Thodos 1968
 
 與多參數參考方程式（data/，由 CoolProp 產生）的平均絕對誤差 (%)
 
@@ -202,6 +203,9 @@ NH3   PR     4.60      0.63    13.96   3.74   3.16
 H2O   Ideal  35.36     -       -       -      -
 H2O   vdW    10.55     498.88  110.18  65.37  58.93
 H2O   PR     6.95      2.03    24.33   3.43   2.94
+O2    Ideal  30.55     -       -       -      -
+O2    vdW    4.84      117.64  46.76   46.85  42.21
+O2    PR     2.11      0.76    8.05    1.64   1.26
 ```
 
 - PR 的蒸氣壓誤差遠小於 vdW。PR 的 α(T) 含有離心因子 ω，而 vdW 沒有任何可反映分子形狀的參數。
@@ -238,7 +242,7 @@ EOS-ThermoLab/
 ├── main.py                  程式進入點
 ├── eos_thermolab/
 │   ├── numerics.py          純數學：Cardano、Newton、Simpson、二分法
-│   ├── fluids.py            五種流體的物性與實驗蒸氣壓關聯式
+│   ├── fluids.py            六種流體的物性與實驗蒸氣壓關聯式
 │   ├── models.py            三種狀態方程式、偏差函數、相態判定
 │   ├── equilibrium.py       旋節點搜尋與 Maxwell 等面積法
 │   ├── analysis.py          驗證誤差、鋼瓶案例、CSV 匯出
@@ -286,15 +290,16 @@ EOS-ThermoLab/
 5. R. Span et al., *J. Phys. Chem. Ref. Data* 29, 1361 (2000).（N₂）
 6. K. Gao et al., *J. Phys. Chem. Ref. Data* 52, 013102 (2023).（NH₃）
 7. W. Wagner, A. Pruß, *J. Phys. Chem. Ref. Data* 31, 387 (2002).（H₂O）
+8. R. Schmidt, W. Wagner, *Fluid Phase Equilib.* 19, 175 (1985).（O₂ 參考方程式，經由 CoolProp 使用）
 
 **網路資源**
 
-8. NIST Chemistry WebBook 的 Antoine 參數：[CO₂](https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389&Mask=4)、[CH₄](https://webbook.nist.gov/cgi/cbook.cgi?ID=C74828&Mask=4)、[N₂](https://webbook.nist.gov/cgi/cbook.cgi?ID=C7727379&Mask=4)、[NH₃](https://webbook.nist.gov/cgi/cbook.cgi?ID=C7664417&Mask=4)、[H₂O](https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Mask=4)
-9. Penn State PNG 520，[Peng-Robinson EOS](https://courses.ems.psu.edu/png520/node/1933)（核對 PR 方程式與三次式）
+9. NIST Chemistry WebBook 的 Antoine 參數：[CO₂](https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389&Mask=4)、[CH₄](https://webbook.nist.gov/cgi/cbook.cgi?ID=C74828&Mask=4)、[N₂](https://webbook.nist.gov/cgi/cbook.cgi?ID=C7727379&Mask=4)、[NH₃](https://webbook.nist.gov/cgi/cbook.cgi?ID=C7664417&Mask=4)、[H₂O](https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Mask=4)、[O₂](https://webbook.nist.gov/cgi/cbook.cgi?ID=C7782447&Mask=4)
+10. Penn State PNG 520，[Peng-Robinson EOS](https://courses.ems.psu.edu/png520/node/1933)（核對 PR 方程式與三次式）
 
 **軟體**
 
-10. I. H. Bell et al., CoolProp, *Ind. Eng. Chem. Res.* 53, 2498 (2014)，[GitHub](https://github.com/CoolProp/CoolProp)。只用來產生 `data/` 的驗證數據，主程式不依賴它。
-11. [NumPy](https://numpy.org)、[Matplotlib](https://matplotlib.org)、[pytest](https://pytest.org)
+11. I. H. Bell et al., CoolProp, *Ind. Eng. Chem. Res.* 53, 2498 (2014)，[GitHub](https://github.com/CoolProp/CoolProp)。只用來產生 `data/` 的驗證數據，主程式不依賴它。
+12. [NumPy](https://numpy.org)、[Matplotlib](https://matplotlib.org)、[pytest](https://pytest.org)
 
 本專題使用 AI 工具協助開發，詳見 [AI_USAGE.md](AI_USAGE.md)。

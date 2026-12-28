@@ -9,7 +9,8 @@ from pathlib import Path
 
 import CoolProp.CoolProp as cp
 
-NAMES = {"CO2": "CO2", "CH4": "Methane", "N2": "Nitrogen", "NH3": "Ammonia", "H2O": "Water"}
+NAMES = {"CO2": "CO2", "CH4": "Methane", "N2": "Nitrogen", "NH3": "Ammonia", "H2O": "Water",
+         "O2": "Oxygen"}
 DATA = Path(__file__).resolve().parent.parent / "data"
 
 
