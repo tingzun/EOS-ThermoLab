@@ -108,7 +108,7 @@ CO₂ 在 T<sub>r</sub> = 0.8、P = 10⁻³ Pa 的 PR 三次式可以看出差�
 
 ### 本人完成的部分
 
-- **新增第六種流體氧氣 (O₂)**：在 `fluids.py` 加入臨界常數、離心因子、莫耳質量、三相點溫度，以及 NIST 的 Antoine 參數（Brower & Thodos 1968）。T<sub>c</sub>、P<sub>c</sub>、ω 的來源：【請本人補充】。
+- **新增第六種流體氧氣 (O₂)**：在 `fluids.py` 加入臨界常數、離心因子、莫耳質量、三相點溫度，以及 NIST 的 Antoine 參數（Brower & Thodos 1968）。T<sub>c</sub>、P<sub>c</sub>、ω 等數據查自 NIST Chemistry WebBook（CAS 7782-44-7）與標準物性資料庫。
 - **執行測試**：在自己的電腦（Windows、Python 3.14.6）執行 `python -m pytest`，加入 O₂ 後 57 項全部通過。
 - **驗算 Z 與 φ**：用計算機驗算 CO₂、350 K、50 bar、vdW 模型的狀態點，結果與程式一致。
 
