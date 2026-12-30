@@ -33,9 +33,13 @@
 | R | 氣體常數 8.314462618 | J/(mol·K) |
 | T<sub>c</sub>, P<sub>c</sub>, ω | 臨界溫度、臨界壓力、離心因子 | K, Pa, 無因次 |
 | T<sub>r</sub>, P<sub>r</sub> | 對比溫度 T/T<sub>c</sub>、對比壓力 P/P<sub>c</sub> | 無因次 |
-| a, b | 分子間引力參數、分子體積參數 | Pa·m⁶/mol², m³/mol |
+| a, b | 分子間引力參數 a = a<sub>c</sub>·α(T)、分子體積參數 | Pa·m⁶/mol², m³/mol |
+| α(T), κ | 引力隨溫度變化的修正函數，及其中的係數 | 無因次 |
+| ε, σ, Ω<sub>a</sub>, Ω<sub>b</sub> | 各模型的常數（見 2.1 的表格） | 無因次 |
 | Z | 壓縮因子 PV/(RT)，理想氣體為 1 | 無因次 |
 | φ | 逸壓係數 | 無因次 |
+| ΔH<sup>dep</sup>, ΔS<sup>dep</sup>, G<sup>dep</sup> | 焓、熵、Gibbs 自由能的偏差函數（見 2.3） | J/mol, J/(mol·K), J/mol |
+| P<sup>sat</sup>, V<sub>L</sub>, V<sub>V</sub> | 飽和蒸氣壓、飽和液體與飽和蒸氣的莫耳體積 | Pa, m³/mol |
 
 ### 2.1 狀態方程式
 
@@ -56,7 +60,7 @@ $$\kappa=0.37464+1.54226\,\omega-0.26992\,\omega^2$$
 
 $$Z^3+[(u-1)B-1]Z^2+[A+wB^2-uB-uB^2]Z-[AB+wB^2+wB^3]=0$$
 
-**Cardano 解析法**：令 $Z=t-c_2/3$ 化成 $t^3+pt+q=0$ ，用判別式 $D=(q/2)^2+(p/3)^3$ 判斷根的個數。D > 0 有一個實根，D ≤ 0 有三個實根。所得的根再用 **Newton-Raphson** 修正：
+**Cardano 解析法**：把上式寫成 $f(Z)=Z^3+c_2Z^2+c_1Z+c_0=0$ ，令 $Z=t-c_2/3$ 化成 $t^3+pt+q=0$ ，用判別式 $D=(q/2)^2+(p/3)^3$ 判斷根的個數。D > 0 有一個實根，D ≤ 0 有三個實根。所得的根再用 **Newton-Raphson** 修正：
 
 $$Z_{k+1}=Z_k-\frac{f(Z_k)}{f'(Z_k)}$$
 
@@ -103,7 +107,7 @@ cd EOS-ThermoLab
 python -m pip install -r requirements.txt
 ```
 
-macOS 若找不到 `python`，請改用 `python3`。
+沒有安裝 git 時，可在 GitHub 頁面按 Code → Download ZIP，解壓縮後在該資料夾執行最後一行。macOS 若找不到 `python`，請改用 `python3`。
 
 **互動選單**（建議）：
 
