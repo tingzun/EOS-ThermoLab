@@ -5,7 +5,7 @@
 | 工具 | 用途 |
 |---|---|
 | ChatGPT（OpenAI） | 構想書階段討論題目與功能 |
-| Claude（Anthropic，模型 Claude Opus 5.6） | 依構想書撰寫程式、測試與文件初稿，查詢 NIST 數據，說明程式原理，提供錄影建議 |
+| Claude（Anthropic，模型 Claude Opus 5.6） | 依構想書協助撰寫程式、測試與核對文件初稿，說明程式原理 |
 
 ## 2. 分工
 
